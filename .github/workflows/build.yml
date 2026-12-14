@@ -27,7 +27,7 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Generate Android Project
+      - name: Create Android Project
         run: flutter create --platforms=android --org com.salamweb --project-name salam_web .
 
       - name: Add Internet Permission
@@ -42,18 +42,18 @@ jobs:
           p.write_text(s)
           PY
 
-      - name: Get Packages
+      - name: Get Dependencies
         run: flutter pub get
 
-      - name: Build Android APK
-        run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew :app:assembleRelease -x :webview_flutter_android:lintVitalAnalyzeRelease
+      - name: Generate App Icon
+        run: dart run flutter_launcher_icons
+
+      - name: Build APK
+        run: flutter build apk --release
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: SALAM-WEB-APK
-          path: android/app/build/outputs/apk/release/app-release.apk
+          path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
