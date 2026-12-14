@@ -25,23 +25,31 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
+          cache: true
 
       - name: Create Android Project
         run: flutter create --platforms=android --org com.salamweb --project-name salam_web .
 
       - name: Add Internet Permission
         run: |
-          sed -i '/<manifest xmlns:/a\    <uses-permission android:name="android.permission.INTERNET"/>' android/app/src/main/AndroidManifest.xml
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          s = p.read_text()
+          permission = '    <uses-permission android:name="android.permission.INTERNET" />'
+          if "android.permission.INTERNET" not in s:
+              s = s.replace("<application", permission + "\n    <application", 1)
+          p.write_text(s)
+          PY
 
       - name: Get Dependencies
         run: flutter pub get
 
       - name: Build APK
-        run: flutter build apk --release
+        run: flutter build apk --release --verbose
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: SALAM-WEB-APK
           path: build/app/outputs/flutter-apk/app-release.apk
-          
